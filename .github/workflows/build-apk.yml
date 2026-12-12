@@ -51,6 +51,13 @@ jobs:
             cp "$RES_DIR/mipmap-$density/ic_launcher.png" "$RES_DIR/mipmap-$density/ic_launcher_round.png"
           done
 
+      - name: Configure phone & tablet screen support in AndroidManifest.xml
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if ! grep -q "supports-screens" "$MANIFEST"; then
+            sed -i 's/<application/<supports-screens android:smallScreens="true" android:normalScreens="true" android:largeScreens="true" android:xlargeScreens="true" android:anyDensity="true" \/>\n    <application/' "$MANIFEST"
+          fi
+
       - name: Sync Capacitor & Build Debug APK
         run: |
           npx cap sync android
