@@ -27,6 +27,8 @@ body {
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .app-shell {
@@ -521,6 +523,8 @@ body {
 
 .table-responsive {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
 }
 
 .data-table {
@@ -849,18 +853,110 @@ body {
   word-break: break-word;
 }
 
-@media (max-width: 960px) {
-  .topbar-controls,
-  .api-key-box {
+@media (max-width: 1024px) {
+  .topbar-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .topbar-controls {
     flex-wrap: wrap;
+    width: 100%;
+  }
+  .bg-picker-box,
+  .api-key-box {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .search-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 720px) {
-  .local-filter-bar {
-    grid-template-columns: 1fr;
+@media (max-width: 640px) {
+  .topbar {
+    padding: max(12px, env(safe-area-inset-top)) 14px 14px;
+  }
+  .brand-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+  }
+  .brand h1 {
+    font-size: 1.05rem;
+  }
+  .brand-author {
+    display: block;
+    margin-left: 0;
+    margin-top: 2px;
+    font-size: 0.78rem;
+  }
+  .subtitle {
+    font-size: 0.75rem;
+  }
+  .api-key-input-group {
+    flex: 1 1 100%;
   }
   .api-key-input-group input {
-    width: 170px;
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .main-content {
+    margin: 14px auto 28px;
+    padding: 0 12px;
+    gap: 14px;
+  }
+  .card {
+    padding: 14px;
+  }
+  .mode-tabs {
+    grid-template-columns: 1fr;
+  }
+  .tab-btn {
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .search-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .toolbar-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .toolbar-actions {
+    margin-left: 0;
+    width: 100%;
+  }
+  .toolbar-actions .btn {
+    flex: 1 1 auto;
+    min-height: 42px;
+  }
+  .local-filter-input {
+    flex: 1 1 100%;
+  }
+  .data-table th,
+  .data-table td {
+    padding: 9px 8px;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .modal {
+    padding: 10px;
+  }
+  .modal-content {
+    max-height: 92vh;
+  }
+  .detail-grid {
+    grid-template-columns: 1fr;
   }
 }
