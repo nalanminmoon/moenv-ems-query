@@ -1,0 +1,9 @@
+{
+  "appId": "tw.gov.moenv.emsquery",
+  "appName": "環境部列管事業查詢",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true
+  }
+}

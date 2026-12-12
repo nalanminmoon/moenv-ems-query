@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>環境部列管事業單位查詢系統 (EMS)</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🌿</div>
+          <div>
+            <h1>環境部列管事業單位查詢系統 <span class="brand-author">作者：第二中隊_Sherlock</span></h1>
+            <p class="subtitle">資料來源：環境部環境資料開放平臺（EMS_S_01 環境保護許可管理系統對象基本資料）</p>
+          </div>
+        </div>
+        <div class="topbar-controls">
+          <div class="bg-picker-box" aria-label="背景顏色選擇">
+            <label for="bgColorPicker">頁面背景</label>
+            <div class="bg-swatches" role="group" aria-label="預設頁面背景色">
+              <button type="button" class="swatch active" data-target="bg" data-color="#f4f7f5" style="background:#f4f7f5" title="預設淺綠"></button>
+              <button type="button" class="swatch" data-target="bg" data-color="#ffffff" style="background:#ffffff" title="純淨白"></button>
+              <button type="button" class="swatch" data-target="bg" data-color="#faf6ee" style="background:#faf6ee" title="暖米色"></button>
+              <button type="button" class="swatch" data-target="bg" data-color="#eff6ff" style="background:#eff6ff" title="天空藍"></button>
+              <button type="button" class="swatch" data-target="bg" data-color="#0f172a" style="background:#0f172a" title="深夜藍"></button>
+            </div>
+            <input type="color" id="bgColorPicker" value="#f4f7f5" title="自訂頁面背景顏色" />
+
+            <span class="picker-divider" aria-hidden="true"></span>
+
+            <label for="surfaceColorPicker">卡片背景</label>
+            <div class="bg-swatches" role="group" aria-label="預設卡片背景色">
+              <button type="button" class="swatch active" data-target="surface" data-color="#ffffff" style="background:#ffffff" title="純淨白"></button>
+              <button type="button" class="swatch" data-target="surface" data-color="#f8faf9" style="background:#f8faf9" title="柔霧白"></button>
+              <button type="button" class="swatch" data-target="surface" data-color="#fefcf6" style="background:#fefcf6" title="象牙白"></button>
+              <button type="button" class="swatch" data-target="surface" data-color="#1e293b" style="background:#1e293b" title="深岩灰"></button>
+            </div>
+            <input type="color" id="surfaceColorPicker" value="#ffffff" title="自訂卡片背景顏色" />
+
+            <span class="picker-divider" aria-hidden="true"></span>
+
+            <label for="fontSizeDecrease">字體</label>
+            <div class="font-size-controls" role="group" aria-label="字體大小調整">
+              <button type="button" id="fontSizeDecrease" class="btn btn-ghost btn-sm font-step-btn" title="縮小字體">A-</button>
+              <span id="fontSizeLabel" class="font-size-label">16px</span>
+              <button type="button" id="fontSizeIncrease" class="btn btn-ghost btn-sm font-step-btn" title="放大字體">A+</button>
+            </div>
+          </div>
+
+          <div class="api-key-box">
+            <label for="apiKeyInput">API Key</label>
+            <div class="api-key-input-group">
+              <input
+                type="password"
+                id="apiKeyInput"
+                placeholder="輸入環境部 Open Data API Key"
+                autocomplete="off"
+              />
+              <button type="button" id="toggleKeyBtn" class="btn btn-ghost btn-sm" title="顯示/隱藏金鑰">顯示</button>
+              <button type="button" id="saveKeyBtn" class="btn btn-secondary btn-sm">儲存</button>
+            </div>
+            <span id="apiStatus" class="status-pill status-ready">已就緒</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Mode Tabs -->
+      <nav class="mode-tabs" role="tablist" aria-label="功能切換">
+        <button type="button" class="tab-btn active" data-tab="ems" role="tab" aria-selected="true">
+          🏭 列管事業基本資料 (EMS_S_01)
+        </button>
+        <button type="button" class="tab-btn" data-tab="noise" role="tab" aria-selected="false">
+          🔊 噪音裁罰查詢與統計
+        </button>
+        <button type="button" class="tab-btn" data-tab="waste" role="tab" aria-selected="false">
+          🗑️ 廢棄物裁罰查詢
+        </button>
+      </nav>
+
+      <!-- TAB 1: EMS_S_01 -->
+      <div id="tab-ems" class="tab-panel active">
+      <!-- Search Panel -->
+      <section class="card search-card" aria-label="查詢條件">
+        <div class="card-header">
+          <h2>條件查詢（API 即時檢索）</h2>
+          <div class="header-actions">
+            <button type="button" id="resetBtn" class="btn btn-ghost btn-sm">清除條件</button>
+          </div>
+        </div>
+
+        <form id="searchForm" class="search-grid">
+          <div class="field">
+            <label for="emsnoInput">管制編號 (EMS No.)</label>
+            <input type="text" id="emsnoInput" placeholder="例如：B0013152" maxlength="16" />
+          </div>
+
+          <div class="field">
+            <label for="uniformnoInput">統一編號</label>
+            <input type="text" id="uniformnoInput" placeholder="例如：60309647" maxlength="10" />
+          </div>
+
+          <div class="field">
+            <label for="countySelect">縣市</label>
+            <select id="countySelect">
+              <option value="臺北市" selected>臺北市</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="categorySelect">列管類別</label>
+            <select id="categorySelect">
+              <option value="">不限類別</option>
+              <option value="isair">空氣污染 (空)</option>
+              <option value="iswater">水污染 (水)</option>
+              <option value="iswaste">事業廢棄物 (廢)</option>
+              <option value="istoxic">毒性化學物質 (毒)</option>
+              <option value="issoil">土壤污染 (土)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="limitSelect">單次載入筆數</label>
+            <select id="limitSelect">
+              <option value="20">20 筆</option>
+              <option value="50" selected>50 筆</option>
+              <option value="100">100 筆</option>
+              <option value="500">500 筆</option>
+              <option value="1000">1000 筆</option>
+            </select>
+          </div>
+
+          <div class="toolbar-row" style="grid-column: 1 / -1; justify-content: flex-end;">
+            <div class="toolbar-actions">
+              <button type="submit" id="searchBtn" class="btn btn-primary">查詢資料</button>
+              <button type="button" id="batchLoadBtn" class="btn btn-secondary" title="連續載入多頁資料以便關鍵字搜尋">
+                批次載入 (最多 3,000 筆)
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Local Keyword Filter -->
+        <div class="local-filter-bar">
+          <div class="field local-filter-input">
+            <label for="keywordInput">本地關鍵字即時過濾（事業名稱 / 地址 / 行業別 / 工業區 / 工廠登記證號）</label>
+            <input
+              type="text"
+              id="keywordInput"
+              placeholder="因環境部 API 不支援模糊搜尋，可先查詢或批次載入後，在此輸入關鍵字即時篩選（例如：環保、科技、大甲）"
+            />
+          </div>
+          <div class="field local-filter-status">
+            <label for="activeOnlyCheckbox" class="checkbox-label">
+              <input type="checkbox" id="activeOnlyCheckbox" />
+              僅顯示尚在列管中（排除全類別已解列）
+            </label>
+          </div>
+        </div>
+
+        <div id="progressWrap" class="progress-wrap hidden" aria-live="polite">
+          <div class="progress-bar">
+            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="progressText" class="progress-text">載入中...</span>
+        </div>
+      </section>
+
+      <!-- Stats Bar -->
+      <section class="stats-grid" aria-label="統計摘要">
+        <div class="stat-card">
+          <span class="stat-label">符合顯示筆數</span>
+          <strong id="statTotal" class="stat-value">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">空污列管</span>
+          <strong id="statAir" class="stat-value badge-air-text">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">水污列管</span>
+          <strong id="statWater" class="stat-value badge-water-text">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">廢棄物列管</span>
+          <strong id="statWaste" class="stat-value badge-waste-text">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">毒化物列管</span>
+          <strong id="statToxic" class="stat-value badge-toxic-text">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">土壤列管</span>
+          <strong id="statSoil" class="stat-value badge-soil-text">0</strong>
+        </div>
+      </section>
+
+      <!-- Results Table -->
+      <section class="card table-card" aria-label="查詢結果">
+        <div class="card-header">
+          <div class="table-title-group">
+            <h2>查詢結果</h2>
+            <span id="pageInfo" class="muted-text">尚未查詢</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm" disabled>匯出 CSV</button>
+            <button type="button" id="exportExcelBtn" class="btn btn-secondary btn-sm" disabled>匯出 Excel</button>
+            <div class="pagination-controls">
+              <button type="button" id="prevPageBtn" class="btn btn-ghost btn-sm" disabled>上一頁</button>
+              <button type="button" id="nextPageBtn" class="btn btn-ghost btn-sm" disabled>下一頁</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="errorBanner" class="alert alert-error hidden" role="alert"></div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>管制編號</th>
+                <th>
+                  <div class="th-filter-wrap">
+                    <span>事業名稱</span>
+                    <button type="button" class="col-filter-btn" data-filter-table="ems" title="篩選事業單位">▼</button>
+                  </div>
+                </th>
+                <th>統一編號</th>
+                <th>縣市／鄉鎮</th>
+                <th>實際廠（場）地址</th>
+                <th>列管類別</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="resultsBody">
+              <tr>
+                <td colspan="7" class="empty-cell">請選擇查詢條件後點擊「查詢資料」或「批次載入」。</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      </div>
+
+      <!-- TAB 3: NOISE PENALTY & STATS -->
+      <div id="tab-noise" class="tab-panel hidden">
+        <section class="card search-card" aria-label="噪音裁罰案件查詢">
+          <div class="card-header">
+            <h2>列管事業「噪音管制法」裁罰案件查詢（EMS_P_46 篩選）</h2>
+          </div>
+
+          <form id="noiseCaseForm" class="search-grid">
+            <div class="field">
+              <label for="noiseCountySelect">裁處縣市</label>
+              <select id="noiseCountySelect">
+                <option value="臺北市" selected>臺北市</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="noiseArticleSelect">違反條文篩選（噪音管制法）</label>
+              <select id="noiseArticleSelect">
+                <option value="art8_3" selected>僅 第8條第3款</option>
+                <option value="art8_4">僅 第8條第4款</option>
+                <option value="art9_1_1">僅 第9條第1項第1款</option>
+                <option value="art9_1_2">僅 第9條第1項第2款</option>
+                <option value="art9_1_3">僅 第9條第1項第3款</option>
+                <option value="art9_1_4">僅 第9條第1項第4款</option>
+                <option value="art9_1_5">僅 第9條第1項第5款</option>
+                <option value="art9_1_6">僅 第9條第1項第6款</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="noiseScanPagesSelect">掃描批次深度</label>
+              <select id="noiseScanPagesSelect">
+                <option value="2">掃描 2,000 筆</option>
+                <option value="5" selected>掃描 5,000 筆</option>
+                <option value="10">掃描 10,000 筆</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="noiseKeywordInput">關鍵字過濾（事業名稱 / 地點 / 事實）</label>
+              <input type="text" id="noiseKeywordInput" placeholder="例如：營建工程、分貝、夜間" />
+            </div>
+
+            <div class="toolbar-row">
+              <div class="toolbar-checks">
+                <label for="noiseOneYearOnly" class="checkbox-label">
+                  <input type="checkbox" id="noiseOneYearOnly" checked />
+                  僅顯示本年度告發（跨年度歸零）
+                </label>
+                <label for="noiseBCalc" class="checkbox-label">
+                  <input type="checkbox" id="noiseBCalc" />
+                  B值計算（超過 30,000 顯示計算後金額）
+                </label>
+              </div>
+              <div class="toolbar-actions">
+                <button type="submit" id="noiseCaseSearchBtn" class="btn btn-primary">搜尋噪音裁罰案件</button>
+                <button type="button" id="noiseExportExcelBtn" class="btn btn-secondary" disabled>第8條 (Excel)</button>
+                <button type="button" id="noiseExportTemplateBtn" class="btn btn-secondary" disabled title="依附件樣式匯出第9條噪音污染歷次裁罰明細表">第9條 (Excel)</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="noiseProgressWrap" class="progress-wrap hidden" aria-live="polite">
+            <div class="progress-bar"><div id="noiseProgressFill" class="progress-fill" style="width:0%"></div></div>
+            <span id="noiseProgressText" class="progress-text">掃描中...</span>
+          </div>
+
+          <div id="noiseErrorBanner" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="table-responsive" style="margin-top: 14px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>裁處日期</th>
+                  <th>裁處書字號</th>
+                  <th>
+                    <div class="th-filter-wrap">
+                      <span>事業／受處分人</span>
+                      <button type="button" class="col-filter-btn" data-filter-table="noise" title="篩選事業單位">▼</button>
+                    </div>
+                  </th>
+                  <th>裁處機關</th>
+                  <th>違反法令</th>
+                  <th>裁處金額</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="noiseCaseBody">
+                <tr>
+                  <td colspan="7" class="empty-cell">點擊「搜尋噪音裁罰案件」將從環境部裁處資料庫掃描並篩選違反噪音管制法案件。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="card" aria-label="臺北市歷年噪音罰鍰統計">
+          <div class="card-header">
+            <div class="table-title-group">
+              <h2>臺北市歷年噪音罰鍰統計（STAT_P_96 次數 ／ STAT_P_97 實收金額）</h2>
+              <span id="noiseStatInfo" class="muted-text"></span>
+            </div>
+            <div class="header-actions">
+              <select id="noiseStatYearSelect" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);background:var(--input-bg);color:var(--text);">
+                <option value="">全部年度</option>
+              </select>
+              <button type="button" id="noiseStatLoadBtn" class="btn btn-primary btn-sm">查詢噪音統計</button>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>年度 (民國)</th>
+                  <th>縣市／類別</th>
+                  <th>噪音罰鍰次數</th>
+                  <th>噪音實收罰鍰 (千元)</th>
+                </tr>
+              </thead>
+              <tbody id="noiseStatBody">
+                <tr>
+                  <td colspan="4" class="empty-cell">點擊「查詢噪音統計」載入臺北市歷年噪音罰鍰統計。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 4: WASTE PENALTY -->
+      <div id="tab-waste" class="tab-panel hidden">
+        <section class="card search-card" aria-label="廢棄物裁罰案件查詢">
+          <div class="card-header">
+            <h2>列管事業「廢棄物清理法」裁罰案件查詢（EMS_P_46 篩選）</h2>
+          </div>
+
+          <form id="wasteCaseForm" class="search-grid">
+            <div class="field">
+              <label for="wasteCountySelect">裁處縣市</label>
+              <select id="wasteCountySelect">
+                <option value="臺北市" selected>臺北市</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="wasteTypeSelect">違規類別篩選</label>
+              <select id="wasteTypeSelect">
+                <option value="all" selected>全部廢棄物清理法案件</option>
+                <option value="事業廢棄物">事業廢棄物</option>
+                <option value="一般廢棄物">一般廢棄物</option>
+                <option value="清除處理">廢棄物清除處理機構</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="wasteScanPagesSelect">掃描批次深度</label>
+              <select id="wasteScanPagesSelect">
+                <option value="2">掃描 2,000 筆</option>
+                <option value="5" selected>掃描 5,000 筆</option>
+                <option value="10">掃描 10,000 筆</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="wasteKeywordInput">關鍵字過濾（事業名稱 / 統編 / 地點 / 事實）</label>
+              <input type="text" id="wasteKeywordInput" placeholder="例如：事業廢棄物、聯單、貯存" />
+            </div>
+
+            <div class="toolbar-row">
+              <div class="toolbar-checks">
+                <label for="wasteOneYearOnly" class="checkbox-label">
+                  <input type="checkbox" id="wasteOneYearOnly" checked />
+                  僅顯示告發日後一年內（跨年度歸零不顯示）
+                </label>
+                <label for="wasteBCalc" class="checkbox-label">
+                  <input type="checkbox" id="wasteBCalc" />
+                  B值計算（超過 30,000 顯示計算後金額）
+                </label>
+              </div>
+              <div class="toolbar-actions">
+                <button type="submit" id="wasteCaseSearchBtn" class="btn btn-primary">搜尋廢棄物裁罰案件</button>
+                <button type="button" id="wasteExportExcelBtn" class="btn btn-secondary" disabled>匯出 Excel</button>
+              </div>
+            </div>
+          </form>
+
+          <div id="wasteProgressWrap" class="progress-wrap hidden" aria-live="polite">
+            <div class="progress-bar"><div id="wasteProgressFill" class="progress-fill" style="width:0%"></div></div>
+            <span id="wasteProgressText" class="progress-text">掃描中...</span>
+          </div>
+
+          <div id="wasteErrorBanner" class="alert alert-error hidden" role="alert"></div>
+
+          <div class="table-responsive" style="margin-top: 14px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>告發日期</th>
+                  <th>裁處日期</th>
+                  <th>裁處書字號</th>
+                  <th>
+                    <div class="th-filter-wrap">
+                      <span>事業／受處分人</span>
+                      <button type="button" class="col-filter-btn" data-filter-table="waste" title="篩選事業單位">▼</button>
+                    </div>
+                  </th>
+                  <th>違反法令</th>
+                  <th>裁處金額</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="wasteCaseBody">
+                <tr>
+                  <td colspan="7" class="empty-cell">點擊「搜尋廢棄物裁罰案件」將從環境部裁處資料庫掃描並篩選違反廢棄物清理法案件。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Detail Modal -->
+    <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-backdrop" id="modalBackdrop"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h3 id="modalTitle">事業單位詳細資料</h3>
+            <p id="modalSubtitle" class="muted-text"></p>
+          </div>
+          <button type="button" id="closeModalBtn" class="btn btn-ghost btn-sm" aria-label="關閉">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Excel-style Column Filter Popover -->
+  <div id="colFilterPopover" class="col-filter-popover hidden" role="dialog" aria-label="篩選事業單位">
+    <div class="col-filter-header">
+      <strong>篩選事業單位</strong>
+      <button type="button" id="colFilterCloseBtn" class="btn btn-ghost btn-sm" style="padding:2px 7px;">✕</button>
+    </div>
+    <input type="text" id="colFilterSearch" class="col-filter-search" placeholder="搜尋事業名稱..." />
+    <label class="col-filter-select-all">
+      <input type="checkbox" id="colFilterSelectAll" checked />
+      <span>(全選)</span>
+    </label>
+    <div id="colFilterList" class="col-filter-list"></div>
+    <div class="col-filter-footer">
+      <button type="button" id="colFilterClearBtn" class="btn btn-ghost btn-sm">清除篩選</button>
+      <button type="button" id="colFilterApplyBtn" class="btn btn-primary btn-sm">確定</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
