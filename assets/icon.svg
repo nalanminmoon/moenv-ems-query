@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d5e58" />
+      <stop offset="100%" stop-color="#14917a" />
+    </linearGradient>
+    <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a7f3d0" />
+      <stop offset="100%" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Square Background -->
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)" />
+
+  <!-- Outer Protection Ring (EPA / MOENV circular motif) -->
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#ffffff" stroke-width="22" opacity="0.95" />
+  <path d="M 110 315 A 158 158 0 0 0 402 315" fill="none" stroke="#38bdf8" stroke-width="20" stroke-linecap="round" />
+
+  <!-- Stylized Leaf & Sprout -->
+  <path d="M 256 122 C 325 148, 355 218, 326 286 C 304 334, 256 350, 256 350 C 256 350, 208 334, 186 286 C 157 218, 187 148, 256 122 Z" fill="url(#leafGrad)" />
+  <path d="M 256 156 L 256 378" stroke="#065f46" stroke-width="14" stroke-linecap="round" />
+  <path d="M 256 244 L 304 202" stroke="#065f46" stroke-width="12" stroke-linecap="round" />
+  <path d="M 256 282 L 208 240" stroke="#065f46" stroke-width="12" stroke-linecap="round" />
+</svg>
